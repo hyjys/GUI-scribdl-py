@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 import os
 import sys
 import time
@@ -14,7 +16,9 @@ from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeo
 
 def load_config():
     config = configparser.ConfigParser()
-    config.read('config.ini')
+    # Read bundled defaults beside this module when running from PyInstaller.
+    config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config.ini')
+    config.read(config_path)
     defaults = {
         'delay': 0.5,
         'scale': 2,
@@ -112,8 +116,8 @@ def parse_page_selection(selection_str, total_pages):
             raise e
         raise ValueError("Invalid format. Use 'all', a single number (e.g. 3), or range (e.g. 1-10).")
 
-def log_history(url, title, pages_count, output_file):
-    history_file = "history.json"
+def log_history(url, title, pages_count, output_file, history_file=None):
+    history_file = history_file or "history.json"
     history = []
     
     if os.path.exists(history_file):
@@ -136,7 +140,9 @@ def log_history(url, title, pages_count, output_file):
     with open(history_file, 'w') as f:
         json.dump(history, f, indent=4)
 
-def process_download(url, output, pages, delay, scale, quiet, is_batch=False, threads=1, browser_path=None):
+def process_download(url, output, pages, delay, scale, quiet, is_batch=False, threads=1,
+                     browser_path=None, output_dir=None, cancel_event=None,
+                     ocr_enabled=False, progress_callback=None):
     config_settings = load_config()
     final_delay = delay if delay is not None else config_settings['delay']
     final_scale = scale if scale is not None else config_settings['scale']
@@ -144,7 +150,7 @@ def process_download(url, output, pages, delay, scale, quiet, is_batch=False, th
     final_browser_path = browser_path if browser_path is not None else config_settings.get('browser_path')
 
     doc_id = None
-    match = re.search(r"/(?:document|presentation|doc|book|article|listen)/(\d+)", url)
+    match = re.search(r"/(?:document|presentation|doc|book|article|listen|embeds)/(\d+)", url)
     if match:
         doc_id = match.group(1)
     elif url.isdigit():
@@ -243,6 +249,13 @@ def process_download(url, output, pages, delay, scale, quiet, is_batch=False, th
         bar_length = 20
         spinner_chars = ['|', '/', '-', '\\']
         for idx_count, idx in enumerate(page_indices, start=1):
+            if cancel_event is not None and cancel_event.is_set():
+                browser.close()
+                temp_dir_obj.cleanup()
+                atexit.unregister(temp_dir_obj.cleanup)
+                print("Download cancelled before saving the PDF.")
+                return False
+
             page_element = all_locators.nth(idx)
             page_element.scroll_into_view_if_needed()
             
@@ -282,12 +295,22 @@ def process_download(url, output, pages, delay, scale, quiet, is_batch=False, th
                     sys.stdout.write(f"\r[{spinner}] Downloading page {idx_count}/{total_selected} [{bar}] {percent}%")
                     sys.stdout.flush()
 
+        if cancel_event is not None and cancel_event.is_set():
+            browser.close()
+            temp_dir_obj.cleanup()
+            atexit.unregister(temp_dir_obj.cleanup)
+            print("Download cancelled before saving the PDF.")
+            return False
+
         if not quiet:
             if not is_batch:
                 print()
             print(f"[{doc_title[:25]}] Converting to PDF...")
 
         output_file = final_output if final_output else get_filename(url, doc_title)
+        if output_dir and not final_output:
+            os.makedirs(output_dir, exist_ok=True)
+            output_file = os.path.join(output_dir, get_filename(url, doc_title))
         
         if not output_file.lower().endswith(".pdf"):
             output_file += ".pdf"
@@ -300,11 +323,35 @@ def process_download(url, output, pages, delay, scale, quiet, is_batch=False, th
             os.makedirs("output", exist_ok=True)
             output_file = os.path.join("output", output_file)
 
-        with open(output_file, "wb") as f:
-            f.write(img2pdf.convert(image_paths))
+        if ocr_enabled:
+            from ocr_pdf import write_searchable_pdf
+
+            try:
+                saved = write_searchable_pdf(
+                    image_paths,
+                    output_file,
+                    doc_title,
+                    progress_callback=progress_callback,
+                    cancel_event=cancel_event,
+                )
+            except Exception:
+                browser.close()
+                temp_dir_obj.cleanup()
+                atexit.unregister(temp_dir_obj.cleanup)
+                raise
+            if not saved:
+                browser.close()
+                temp_dir_obj.cleanup()
+                atexit.unregister(temp_dir_obj.cleanup)
+                print("OCR was cancelled; no PDF was saved.")
+                return False
+        else:
+            with open(output_file, "wb") as f:
+                f.write(img2pdf.convert(image_paths))
         
         browser.close()
-        log_history(url, doc_title, len(page_indices), output_file)
+        history_file = os.path.join(output_dir, "history.json") if output_dir else None
+        log_history(url, doc_title, len(page_indices), output_file, history_file=history_file)
             
     try:
         temp_dir_obj.cleanup()

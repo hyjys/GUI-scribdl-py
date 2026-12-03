@@ -11,6 +11,11 @@ output/
 history.json
 *.txt
 !*.txt.example
+!requirements-gui.txt
+!requirements-build.txt
+!requirements-ocr.txt
+!THIRD_PARTY_LICENSES/
+!THIRD_PARTY_LICENSES/*.txt
 
 # Temporary files
 scribdl_*
@@ -24,3 +29,9 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+.venv/
+.venv-ocr/
+build/
+dist/
+*.spec
+assets/fonts/NotoSansKR-VF.ttf

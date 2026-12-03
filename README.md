@@ -1,202 +1,161 @@
-<p align="center">
-  <img src="assets/scribd_logo.png" alt="Scribd" width="350">
-</p>
+# GUI Scribdl-py
 
-<h1 align="center">Scribd Downloader</h1>
+한국어 | [English](#english)
 
-<p align="center">
-  <b>Save Scribd documents and embeds as PDF files for offline reading.</b>
-</p>
+[`coflyn/scribdl-py`](https://github.com/coflyn/scribdl-py)를 바탕으로 만든 Windows 데스크톱 GUI입니다. CustomTkinter에서 Scribd 링크를 입력하고 페이지 범위, 렌더링 배율, 저장 폴더를 지정해 PDF로 저장합니다. 스캔 페이지는 선택적으로 한국어 OCR을 적용해 검색 가능한 PDF로 만듭니다.
 
-<p align="center">
-  <a href="https://www.python.org/downloads/">
-    <img src="https://img.shields.io/badge/Python-3.8+-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.8+">
-  </a>
-  <a href="https://playwright.dev/python/">
-    <img src="https://img.shields.io/badge/Playwright-1.58+-green?style=for-the-badge&logo=playwright&logoColor=white" alt="Playwright">
-  </a>
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-orange?style=for-the-badge" alt="MIT License">
-  </a>
-</p>
+## 기능
 
----
+- Scribd 링크 한 개 또는 TXT 목록 처리
+- 페이지 전체 또는 특정 페이지 범위 저장
+- 표준(1×) 및 고해상도(2×) 렌더링
+- 저장 폴더 선택, 페이지 진행 상황과 작업 로그 표시
+- 선택 OCR: PaddleOCR의 `korean_PP-OCRv5_mobile_rec`로 한글·영문 인식
+- Noto Sans CJK KR 글꼴을 포함한 PDF 텍스트 레이어 생성
 
-## Features
+## 사용 범위 및 법적 고지
 
-- **Automated Capture** - Loads and renders Scribd documents directly via Playwright headless browser
-- **Smart Waiting** - Verifies DOM and image rendering status per page to prevent blank outputs
-- **Parallel Batch Mode** - Download multiple documents concurrently with multi-threading (`-f urls.txt -t 4`)
-- **Page Selection** - Export the full document or specific page ranges (e.g. `1-10`, `5`)
-- **High Resolution** - Configurable scaling factor up to 2x for HD rendering
-- **Auto Sanitization** - Cleans document titles to produce safe filenames across OS environments
-- **Automatic Cleanup** - Safely purges temporary screen buffers on completion or exit
-- **History Tracking** - Maintains a structured download log in `history.json`
+이 프로그램은 사용자가 소유하거나, 저장할 명시적 권한을 받았거나, 관련 법률과 Scribd 이용 약관에 따라 개인적으로 보관할 수 있는 자료에만 사용해야 합니다. 창작자의 저작권과 Scribd의 이용 약관을 확인하고 준수하세요. 저장한 PDF를 허가 없이 공유·판매·게시하거나 다른 사람에게 배포하지 마세요.
 
----
+이 프로그램은 로그인, 쿠키 가져오기, 유료 구독 제한·접근 제어·DRM 우회를 제공하지 않습니다. 문서가 로그인이나 권한을 요구하거나 페이지가 표시되지 않으면 작업을 중단하고 접근 제한을 우회하려 하지 마세요. 자료에 대한 권리와 사용 범위를 확인할 책임은 사용자에게 있습니다. 이 소프트웨어는 법률 자문이나 특정 사용 목적에 대한 권리 보증을 제공하지 않습니다.
 
-### ⚠️ Legal Disclaimer
+## 실행
 
-This tool is intended for personal archival of documents you already have legal access to. Please respect Scribd's Terms of Service and the intellectual property of the original content creators. The developers are not responsible for any misuse of this tool.
+Windows 10/11과 Python 3.10 이상이 필요합니다.
 
----
-
-### Installation
-
-1. **Clone & Setup Environment**
-
-   ```bash
-   git clone https://github.com/coflyn/scribdl-py.git
-   cd scribdl-py
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
-
-2. **Install Requirements**
-   ```bash
-   pip install -r requirements.txt
-   playwright install chromium
-   ```
-
----
-
-### Usage
-
-Simply run the script with the document URL:
-
-```bash
-python main.py <enter>
-# or
-python main.py "SCRIBD_URL"
-# or parallel batch download from file
-python main.py -f urls.txt -t 3
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-gui.txt
+.\.venv\Scripts\python.exe -m playwright install chromium
+.\.venv\Scripts\python.exe gui_app.py
 ```
 
-**CLI Options:**
+링크를 한 줄에 하나씩 입력하거나 TXT 목록을 불러옵니다. 페이지 범위는 `all`, `1-10`, `1,3,5` 형식으로 입력합니다. 중단 요청은 현재 페이지 처리가 끝난 뒤 적용됩니다.
 
-- `-f, --file` : Path to text file containing list of Scribd URLs (one per line).
-- `-t, --threads`: Number of parallel workers for batch downloading (default: `3`).
-- `-o, --output` : Custom output filename.
-- `-p, --pages` : Page selection (`all`, `3`, or `1-10`).
-- `-d, --delay` : Custom extra delay per page in seconds (e.g., `0.5`).
-- `-s, --scale` : Scale factor (`1` for SD, `2` for HD).
-- `-b, --browser-path` : Path to custom Chromium/Chrome executable (supports `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`).
-- `-q, --quiet` : Disable progress output (silent mode).
+## 한국어 OCR
 
-**Quick Examples:**
+OCR은 별도 PaddlePaddle CPU 런타임을 사용합니다. PaddleOCR/PaddlePaddle 호환성을 고려해 Python 3.13을 사용합니다.
 
-```bash
-# Single URL with custom page range and delay
-python main.py "https://www.scribd.com/document/123456789/Sample-Document" --pages "1-10" --delay 0.5
-
-# Parallel batch download from file with 4 threads
-python main.py -f urls.txt -t 4
+```powershell
+py -3.13 -m venv .venv-ocr
+.\.venv-ocr\Scripts\python.exe -m pip install -r requirements-ocr.txt
+.\.venv-ocr\Scripts\python.exe -m playwright install chromium
+.\.venv-ocr\Scripts\python.exe gui_app.py
 ```
 
----
+GUI에서 **스캔 페이지 한국어 OCR**을 선택하면 각 페이지를 백그라운드 스레드에서 인식하며 OCR 진행률을 표시합니다. OCR 완료 후 원본 페이지 이미지는 유지하고, 인식한 텍스트를 보이지 않는 검색 레이어로 PDF에 삽입합니다. Noto Sans CJK KR 글꼴은 PDF 안에 포함됩니다. PaddleOCR 모델은 첫 OCR 실행 때 내려받습니다.
 
-### Example Output
+## Windows 실행 파일 빌드
 
-#### Single Document Download
+기본 빌드:
 
-```text
-$ python main.py
-Select mode:
-  1. Single URL
-  2. Batch file (.txt)
-Enter choice [1]: 1
-Enter target URL: https://www.scribd.com/document/123456789/Sample-Document
-
-Connecting to Scribd (123456789)...
-Document : Sample Document
-Pages    : 21
-Pages to download [all(default), e.g. 1-5]:
-[-] Downloading page 21/21 [####################] 100%
-[Sample Document] Converting to PDF...
-[✓] Saved: output/Sample Document.pdf
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-#### Parallel Batch Download
+OCR 런타임을 포함하는 빌드:
 
-```text
-$ python main.py -f urls.txt -t 3
-Batch mode: Found 3 URL(s) to process (using up to 3 parallel threads).
-
-Starting parallel download with 3 worker(s)...
-
-Connecting to Scribd (111111111)...
-Connecting to Scribd (222222222)...
-Connecting to Scribd (333333333)...
-Document : You Are Awesome
-Pages    : 6
-Document : Keep On Coding
-Pages    : 9
-Document : Python is the Best
-Pages    : 14
-[Keep On Coding] Page 1/9 (11%)
-[You Are Awesome] Page 1/6 (16%)
-[Python is the Best] Page 1/14 (7%)
-...
-[You Are Awesome] Page 6/6 (100%)
-[You Are Awesome] Converting to PDF...
-[✓] Saved: output/You Are Awesome.pdf
-[✓] Saved: output/Keep On Coding.pdf
-[✓] Saved: output/Python Masterclass.pdf
-
-[✓] Batch complete: 3/3 documents downloaded successfully.
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR
 ```
 
----
+OCR 포함 빌드는 별도의 Python 3.13 환경을 사용하고 용량이 커집니다. PaddleOCR 모델은 실행 후 첫 OCR 요청에서 다운로드됩니다. Chromium을 포함하지 않는 작은 빌드는 `-WithoutChromium`을 함께 지정하며, 실행 PC에 Chromium, Chrome 또는 Edge가 있어야 합니다.
 
-### ⚙️ Configuration (`config.ini`)
-
-You can set permanent default options in `config.ini` so you don't need to specify CLI flags every time:
-
-```ini
-[SETTINGS]
-# Baseline extra delay per page capture in seconds (default: 0.5)
-delay = 0.5
-
-# Scale factor for page capture (2 = HD quality, 1 = Standard quality)
-scale = 2
-
-# Default output filename (Leave empty to auto-detect document title)
-output =
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR -WithoutChromium
 ```
 
----
+실행 파일은 `dist\GUI-Scribdl-py\GUI-Scribdl-py.exe`에 생성됩니다. 빌드 폴더 전체를 함께 배포하세요.
 
-### Supported Contents
+GitHub Actions의 `Windows build` 워크플로는 `windows-latest`에서 Python 3.15.2 기본 빌드와 Python 3.13.18 OCR 포함 빌드를 각각 만들고 두 실행 파일 폴더를 workflow artifact로 업로드합니다. PaddlePaddle 3.2.0에는 Python 3.15용 Windows 휠이 없어 OCR 빌드는 3.13.18을 사용합니다.
 
-- [x] Scribd Document
-- [x] Scribd Embeds
+## 라이선스 및 출처
 
----
+GUI Scribdl-py는 **GNU AGPL-3.0-or-later**로 배포합니다. 전체 라이선스는 `LICENSE`에 있습니다.
 
-### 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome!
-Feel free to check the [issues page](https://github.com/coflyn/scribdl-py/issues) if you want to contribute.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-Don't forget to give a ⭐ if you find this project useful!
+- 다운로드 엔진은 [coflyn/scribdl-py](https://github.com/coflyn/scribdl-py)에서 가져왔으며 원본 MIT 고지를 `THIRD_PARTY_LICENSES/scribdl-py-MIT.txt`에 보존합니다.
+- PDF OCR 텍스트 레이어는 AGPLv3인 PyMuPDF를 사용하며 고지문은 `THIRD_PARTY_LICENSES/PyMuPDF-COPYING.txt`에 있습니다.
+- PaddleOCR/PaddlePaddle은 Apache License 2.0을 따릅니다. 고지문은 `THIRD_PARTY_LICENSES/Apache-2.0.txt`에 있습니다.
+- 동봉한 Noto Sans CJK KR 글꼴은 SIL Open Font License 1.1에 따라 배포합니다. 고지문은 `THIRD_PARTY_LICENSES/NotoSansCJK-OFL.txt`에 있습니다.
 
 ---
 
-### 🐛 Issue Reporting & Support
+<a id="english"></a>
 
-Found a bug, broken link extraction, or script error?
-Please feel free to open an issue with the error traceback and the target URL:
+## English
 
-👉 **[Open an Issue on GitHub](https://github.com/coflyn/scribdl-py/issues)**
+A Windows desktop GUI based on [`coflyn/scribdl-py`](https://github.com/coflyn/scribdl-py). Enter Scribd links in the CustomTkinter interface, choose a page range, render scale, and output folder, then save as PDF. Scanned pages can optionally be OCR-processed into searchable PDFs.
 
----
+### Features
 
-### 📄 License
+- Process one Scribd link or a TXT list
+- Save all pages or a selected page range
+- Standard (1×) and high-resolution (2×) rendering
+- Choose an output folder and view page progress and task logs
+- Optional Korean OCR with PaddleOCR's `korean_PP-OCRv5_mobile_rec`
+- Add a searchable text layer with bundled Noto Sans CJK KR
 
-This project is licensed under the **MIT License**. See the `LICENSE` file for details.
+### Intended Use and Legal Disclaimer
+
+Use this program only for documents that you own, have explicit permission to save, or may personally archive under applicable law and Scribd's Terms of Service. Respect creators' copyrights and Scribd's terms. Do not share, sell, publish, or redistribute saved PDFs without authorization.
+
+This program does not provide sign-in, cookie import, or a way to bypass subscription limits, access controls, or DRM. If a document requires sign-in or permission, or its pages are unavailable, stop and do not try to bypass those restrictions. You are responsible for confirming your rights to each document and your intended use. This software does not provide legal advice or guarantee that a particular use is permitted.
+
+### Run from source
+
+Windows 10/11 and Python 3.10 or later are required.
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-gui.txt
+.\.venv\Scripts\python.exe -m playwright install chromium
+.\.venv\Scripts\python.exe gui_app.py
+```
+
+Enter one link per line or load a TXT list. Page selections accept `all`, `1-10`, or `1,3,5`. A stop request takes effect after the current page.
+
+### Korean OCR
+
+OCR uses the separate PaddlePaddle CPU runtime. Python 3.13 is used for compatibility with PaddleOCR and PaddlePaddle.
+
+```powershell
+py -3.12 -m venv .venv-ocr
+.\.venv-ocr\Scripts\python.exe -m pip install -r requirements-ocr.txt
+.\.venv-ocr\Scripts\python.exe -m playwright install chromium
+.\.venv-ocr\Scripts\python.exe gui_app.py
+```
+
+Select **Korean OCR for scanned pages** to run recognition on a background worker and view page-level OCR progress. The original page images are retained and recognized text is added as an invisible searchable layer. Noto Sans CJK KR is embedded in the PDF. PaddleOCR downloads its model the first time OCR is used.
+
+### Build for Windows
+
+Standard build:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+Build with the OCR runtime:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR
+```
+
+The OCR build uses a separate Python 3.13 environment and is larger. PaddleOCR downloads its model the first time OCR is requested. For a smaller build without Chromium, add `-WithoutChromium`; the target PC must have Chromium, Chrome, or Edge installed.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR -WithoutChromium
+```
+
+The executable is created at `dist\GUI-Scribdl-py\GUI-Scribdl-py.exe`. Distribute the complete build folder.
+
+The `Windows build` GitHub Actions workflow creates two artifacts on `windows-latest`: the standard GUI with Python 3.15.2 and the OCR-enabled GUI with Python 3.13.18. PaddlePaddle 3.2.0 does not provide a Windows wheel for Python 3.15, so the OCR build uses Python 3.13.18.
+
+### License and attribution
+
+GUI Scribdl-py is distributed under the **GNU AGPL-3.0-or-later**. See `LICENSE` for the full license text.
+
+- The download engine is based on [coflyn/scribdl-py](https://github.com/coflyn/scribdl-py); its original MIT notice is preserved in `THIRD_PARTY_LICENSES/scribdl-py-MIT.txt`.
+- The searchable PDF layer uses PyMuPDF, which is licensed under AGPLv3. Its license is in `THIRD_PARTY_LICENSES/PyMuPDF-COPYING.txt`.
+- PaddleOCR/PaddlePaddle are licensed under Apache License 2.0. The license is in `THIRD_PARTY_LICENSES/Apache-2.0.txt`.
+- The bundled Noto Sans CJK KR font is licensed under SIL Open Font License 1.1. The license is in `THIRD_PARTY_LICENSES/NotoSansCJK-OFL.txt`.

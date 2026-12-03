@@ -1,0 +1,61 @@
+name: Windows build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.15.2
+        id: python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.15.2"
+          architecture: x64
+
+      - name: Build GUI application
+        shell: pwsh
+        run: .\build.ps1 -PythonExecutable "${{ steps.python.outputs.python-path }}"
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: GUI-Scribdl-py-windows-py3.15.2
+          path: dist/GUI-Scribdl-py/
+          if-no-files-found: error
+
+  build-ocr:
+    name: Build OCR version (Python 3.13.18)
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13.18
+        id: python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13.18"
+          architecture: x64
+
+      - name: Build OCR-enabled GUI application
+        shell: pwsh
+        run: .\build.ps1 -IncludeOCR -PythonExecutable "${{ steps.python.outputs.python-path }}"
+
+      - name: Upload OCR-enabled Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: GUI-Scribdl-py-windows-ocr-py3.13.18
+          path: dist/GUI-Scribdl-py/
+          if-no-files-found: error

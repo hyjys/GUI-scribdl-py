@@ -92,10 +92,6 @@ try {
     if ($BuildInstaller) {
         $innoCompilerPath = $InnoCompiler
         if (-not $innoCompilerPath) {
-            $isccCommand = Get-Command 'ISCC.exe' -ErrorAction SilentlyContinue
-            if ($isccCommand) { $innoCompilerPath = $isccCommand.Source }
-        }
-        if (-not $innoCompilerPath) {
             $innoCandidates = @()
             if ($env:ProgramFiles) {
                 $innoCandidates += Join-Path $env:ProgramFiles 'Inno Setup 7\ISCC.exe'
@@ -110,6 +106,12 @@ try {
             $innoCompilerPath = $innoCandidates |
                 Where-Object { Test-Path -LiteralPath $_ } |
                 Select-Object -First 1
+            if (-not $innoCompilerPath) {
+                $isccCommand = Get-Command 'ISCC.exe' -ErrorAction SilentlyContinue
+                if ($isccCommand -and $isccCommand.Source -match '(?i)Inno Setup 7') {
+                    $innoCompilerPath = $isccCommand.Source
+                }
+            }
         }
         if (-not $innoCompilerPath -or -not (Test-Path -LiteralPath $innoCompilerPath)) {
             throw 'Inno Setup 7 이상을 설치하거나 -InnoCompiler 경로를 지정해 주세요.'

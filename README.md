@@ -67,7 +67,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR -WithoutChromiu
 
 실행 파일은 `dist\GUI-Scribdl-py\GUI-Scribdl-py.exe`에 생성됩니다. 빌드 폴더 전체를 함께 배포하세요.
 
-GitHub Actions의 `Windows build` 워크플로는 `windows-latest`에서 Python 3.15.2 기본 빌드와 Python 3.13.18 OCR 포함 빌드를 각각 만들고 두 실행 파일 폴더를 workflow artifact로 업로드합니다. PaddlePaddle 3.2.0에는 Python 3.15용 Windows 휠이 없어 OCR 빌드는 3.13.18을 사용합니다.
+GitHub Actions의 `Windows build` 워크플로는 `windows-latest`에서 Python 3.13.17로 기본 빌드와 OCR 포함 빌드를 각각 만들고 두 실행 파일 폴더를 workflow artifact로 업로드합니다.
 
 ## 라이선스 및 출처
 
@@ -149,7 +149,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR -WithoutChromiu
 
 The executable is created at `dist\GUI-Scribdl-py\GUI-Scribdl-py.exe`. Distribute the complete build folder.
 
-The `Windows build` GitHub Actions workflow creates two artifacts on `windows-latest`: the standard GUI with Python 3.15.2 and the OCR-enabled GUI with Python 3.13.18. PaddlePaddle 3.2.0 does not provide a Windows wheel for Python 3.15, so the OCR build uses Python 3.13.18.
+The `Windows build` GitHub Actions workflow creates two artifacts on `windows-latest`: the standard GUI and the OCR-enabled GUI, both with Python 3.13.17.
 
 ### License and attribution
 

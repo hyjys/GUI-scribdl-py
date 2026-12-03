@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import importlib
 import os
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -15,9 +16,52 @@ _OCR_ENGINE = None
 FONT_NAME = "NotoSansCJKkr"
 
 
+def _configure_paddlex_cache() -> None:
+    """Use an ASCII-only cache path for Paddle's Windows native inference API."""
+    if os.name != "nt":
+        return
+
+    configured_cache = os.environ.get("PADDLE_PDX_CACHE_HOME")
+    if configured_cache:
+        normalized_cache = os.path.abspath(configured_cache)
+        if normalized_cache.isascii():
+            os.environ["PADDLE_PDX_CACHE_HOME"] = normalized_cache
+            return
+    elif str(Path.home()).isascii():
+        return
+
+    public_root = os.environ.get("PUBLIC", "")
+    if not public_root or not public_root.isascii():
+        system_drive = os.environ.get("SystemDrive", "C:")
+        public_root = os.path.join(system_drive, "Users", "Public")
+
+    windows_root = os.environ.get("WINDIR", r"C:\Windows")
+    cache_candidates = (
+        Path(public_root) / "Documents" / "GUI-Scribdl-py" / "PaddleX",
+        Path(windows_root) / "Temp" / "GUI-Scribdl-py" / "PaddleX",
+    )
+    for cache_path in cache_candidates:
+        if not str(cache_path).isascii():
+            continue
+        try:
+            cache_path.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=cache_path, prefix=".write-check-"):
+                pass
+        except OSError:
+            continue
+        os.environ["PADDLE_PDX_CACHE_HOME"] = str(cache_path)
+        return
+
+    raise RuntimeError(
+        "OCR needs a writable ASCII-only model cache folder on Windows. "
+        "Set PADDLE_PDX_CACHE_HOME to an ASCII-only path and restart the app."
+    )
+
+
 def _get_ocr_engine():
     global _OCR_ENGINE
     if _OCR_ENGINE is None:
+        _configure_paddlex_cache()
         PaddleOCR = importlib.import_module("paddleocr").PaddleOCR
 
         _OCR_ENGINE = PaddleOCR(

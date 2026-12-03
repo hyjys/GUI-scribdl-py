@@ -43,7 +43,7 @@ py -3.13 -m venv .venv-ocr
 .\.venv-ocr\Scripts\python.exe gui_app.py
 ```
 
-GUI에서 **스캔 페이지 한국어 OCR**을 선택하면 각 페이지를 백그라운드 스레드에서 인식하며 OCR 진행률을 표시합니다. OCR 완료 후 원본 페이지 이미지는 유지하고, 인식한 텍스트를 보이지 않는 검색 레이어로 PDF에 삽입합니다. Noto Sans CJK KR 글꼴은 PDF 안에 포함됩니다. PaddleOCR 모델은 첫 OCR 실행 때 내려받습니다.
+GUI에서 **스캔 페이지 한국어 OCR**을 선택하면 각 페이지를 백그라운드 스레드에서 인식하며 OCR 진행률을 표시합니다. OCR 완료 후 원본 페이지 이미지는 유지하고, 인식한 텍스트를 보이지 않는 검색 레이어로 PDF에 삽입합니다. Noto Sans CJK KR 글꼴은 PDF 안에 포함됩니다. PaddleOCR 모델은 첫 OCR 실행 때 내려받습니다. Windows 사용자 경로에 한글 등 ASCII 외 문자가 있으면 모델 캐시는 ASCII 경로에 저장합니다(기본 공용 문서 폴더, 쓰기 불가 시 Windows 임시 폴더).
 
 ## Windows 실행 파일 빌드
 
@@ -74,7 +74,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -BuildInstaller
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR -BuildInstaller
 ```
 
-설치 파일은 `dist\GUI-Scribdl-py-0.1.1-windows-x64-setup.exe` 또는 OCR 버전의 `dist\GUI-Scribdl-py-ocr-0.1.1-windows-x64-setup.exe`로 생성됩니다.
+설치 파일은 `dist\GUI-Scribdl-py-0.1.2-windows-x64-setup.exe` 또는 OCR 버전의 `dist\GUI-Scribdl-py-ocr-0.1.2-windows-x64-setup.exe`로 생성됩니다.
 
 GitHub Actions의 `Windows build` 워크플로는 `windows-latest`에서 Python 3.13.17로 기본 빌드와 OCR 포함 빌드를 각각 만들고, 각 onedir 폴더와 최대 압축 Inno Setup 설치 파일 및 SHA-256 파일을 workflow artifact로 업로드합니다.
 
@@ -134,7 +134,7 @@ py -3.12 -m venv .venv-ocr
 .\.venv-ocr\Scripts\python.exe gui_app.py
 ```
 
-Select **Korean OCR for scanned pages** to run recognition on a background worker and view page-level OCR progress. The original page images are retained and recognized text is added as an invisible searchable layer. Noto Sans CJK KR is embedded in the PDF. PaddleOCR downloads its model the first time OCR is used.
+Select **Korean OCR for scanned pages** to run recognition on a background worker and view page-level OCR progress. The original page images are retained and recognized text is added as an invisible searchable layer. Noto Sans CJK KR is embedded in the PDF. PaddleOCR downloads its model the first time OCR is used. If the Windows user path contains non-ASCII characters, models use an ASCII-only cache path (Public Documents by default, with Windows Temp as a fallback).
 
 ### Build for Windows
 
@@ -165,7 +165,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -BuildInstaller
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR -BuildInstaller
 ```
 
-The installers are written to `dist\GUI-Scribdl-py-0.1.1-windows-x64-setup.exe` and `dist\GUI-Scribdl-py-ocr-0.1.1-windows-x64-setup.exe`.
+The installers are written to `dist\GUI-Scribdl-py-0.1.2-windows-x64-setup.exe` and `dist\GUI-Scribdl-py-ocr-0.1.2-windows-x64-setup.exe`.
 
 The `Windows build` GitHub Actions workflow creates two artifacts on `windows-latest`: the standard GUI and the OCR-enabled GUI, both with Python 3.13.17. Each artifact includes its onedir folder, maximum-compression Inno Setup installer, and SHA-256 file.
 

@@ -19,7 +19,7 @@ import customtkinter as ctk
 
 
 APP_NAME = "GUI Scribdl-py"
-APP_VERSION = "0.1.1"
+APP_VERSION = "0.1.2"
 FONT = "Malgun Gothic"
 BG = "#f3f6fa"
 CARD = "#ffffff"

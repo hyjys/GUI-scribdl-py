@@ -74,7 +74,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -BuildInstaller
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR -BuildInstaller
 ```
 
-설치 파일은 `dist\GUI-Scribdl-py-0.1.0-windows-x64-setup.exe` 또는 OCR 버전의 `dist\GUI-Scribdl-py-ocr-0.1.0-windows-x64-setup.exe`로 생성됩니다.
+설치 파일은 `dist\GUI-Scribdl-py-0.1.1-windows-x64-setup.exe` 또는 OCR 버전의 `dist\GUI-Scribdl-py-ocr-0.1.1-windows-x64-setup.exe`로 생성됩니다.
 
 GitHub Actions의 `Windows build` 워크플로는 `windows-latest`에서 Python 3.13.17로 기본 빌드와 OCR 포함 빌드를 각각 만들고, 각 onedir 폴더와 최대 압축 Inno Setup 설치 파일 및 SHA-256 파일을 workflow artifact로 업로드합니다.
 
@@ -165,7 +165,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -BuildInstaller
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR -BuildInstaller
 ```
 
-The installers are written to `dist\GUI-Scribdl-py-0.1.0-windows-x64-setup.exe` and `dist\GUI-Scribdl-py-ocr-0.1.0-windows-x64-setup.exe`.
+The installers are written to `dist\GUI-Scribdl-py-0.1.1-windows-x64-setup.exe` and `dist\GUI-Scribdl-py-ocr-0.1.1-windows-x64-setup.exe`.
 
 The `Windows build` GitHub Actions workflow creates two artifacts on `windows-latest`: the standard GUI and the OCR-enabled GUI, both with Python 3.13.17. Each artifact includes its onedir folder, maximum-compression Inno Setup installer, and SHA-256 file.
 

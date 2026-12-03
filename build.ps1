@@ -62,8 +62,38 @@ try {
             '--copy-metadata', 'paddleocr',
             '--copy-metadata', 'paddlepaddle',
             '--copy-metadata', 'pymupdf',
+            '--copy-metadata', 'paddlex',
             '--add-data', ((Join-Path $projectRoot 'assets\fonts\NotoSansCJKkr-Regular.ttf') + ';assets/fonts')
         )
+        $paddleOcrExtras = @(
+            @{ Distribution = 'beautifulsoup4'; Module = 'bs4' },
+            @{ Distribution = 'einops'; Module = 'einops' },
+            @{ Distribution = 'ftfy'; Module = 'ftfy' },
+            @{ Distribution = 'imagesize'; Module = 'imagesize' },
+            @{ Distribution = 'Jinja2'; Module = 'jinja2' },
+            @{ Distribution = 'latex2mathml'; Module = 'latex2mathml' },
+            @{ Distribution = 'lxml'; Module = 'lxml' },
+            @{ Distribution = 'opencv-contrib-python'; Module = 'cv2' },
+            @{ Distribution = 'openpyxl'; Module = 'openpyxl' },
+            @{ Distribution = 'premailer'; Module = 'premailer' },
+            @{ Distribution = 'pyclipper'; Module = 'pyclipper' },
+            @{ Distribution = 'pypdfium2'; Module = 'pypdfium2' },
+            @{ Distribution = 'python-bidi'; Module = 'bidi' },
+            @{ Distribution = 'regex'; Module = 'regex' },
+            @{ Distribution = 'safetensors'; Module = 'safetensors' },
+            @{ Distribution = 'scikit-learn'; Module = 'sklearn' },
+            @{ Distribution = 'scipy'; Module = 'scipy' },
+            @{ Distribution = 'sentencepiece'; Module = 'sentencepiece' },
+            @{ Distribution = 'shapely'; Module = 'shapely' },
+            @{ Distribution = 'tiktoken'; Module = 'tiktoken' },
+            @{ Distribution = 'tokenizers'; Module = 'tokenizers' }
+        )
+        foreach ($dependency in $paddleOcrExtras) {
+            $paddleCollect += @(
+                '--collect-all', $dependency.Module,
+                '--copy-metadata', $dependency.Distribution
+            )
+        }
         $pyinstallerArgs += $paddleCollect
     }
 

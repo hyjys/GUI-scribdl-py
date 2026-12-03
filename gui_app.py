@@ -19,6 +19,7 @@ import customtkinter as ctk
 
 
 APP_NAME = "GUI Scribdl-py"
+APP_VERSION = "0.1.0"
 FONT = "Malgun Gothic"
 BG = "#f3f6fa"
 CARD = "#ffffff"
@@ -114,7 +115,7 @@ class ScribdlApp(ctk.CTk):
                      font=(FONT, 21, "bold")).pack(anchor="w")
         ctk.CTkLabel(title_block, text="접근 권한이 있는 Scribd 문서를 PDF로 보관합니다",
                      text_color=MUTED, font=(FONT, 11)).pack(anchor="w", pady=(2, 0))
-        ctk.CTkLabel(header, text="DESKTOP · 0.1.0", text_color=ACCENT,
+        ctk.CTkLabel(header, text=f"DESKTOP · {APP_VERSION}", text_color=ACCENT,
                      fg_color="#eff6ff", corner_radius=10,
                      font=(FONT, 10, "bold"), width=132, height=34).grid(
                          row=0, column=2, padx=28, pady=20, sticky="e")

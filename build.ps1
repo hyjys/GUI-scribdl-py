@@ -3,7 +3,9 @@
 param(
     [switch]$WithoutChromium,
     [switch]$IncludeOCR,
-    [string]$PythonExecutable
+    [string]$PythonExecutable,
+    [switch]$BuildInstaller,
+    [string]$InnoCompiler = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -85,6 +87,69 @@ try {
     }
     if ($WithoutChromium) {
         Write-Output '이 빌드는 실행 PC에 Chromium, Chrome 또는 Edge가 설치되어 있어야 합니다.'
+    }
+
+    if ($BuildInstaller) {
+        $innoCompilerPath = $InnoCompiler
+        if (-not $innoCompilerPath) {
+            $isccCommand = Get-Command 'ISCC.exe' -ErrorAction SilentlyContinue
+            if ($isccCommand) { $innoCompilerPath = $isccCommand.Source }
+        }
+        if (-not $innoCompilerPath) {
+            $innoCandidates = @()
+            if ($env:ProgramFiles) {
+                $innoCandidates += Join-Path $env:ProgramFiles 'Inno Setup 7\ISCC.exe'
+            }
+            $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+            if ($programFilesX86) {
+                $innoCandidates += Join-Path $programFilesX86 'Inno Setup 7\ISCC.exe'
+            }
+            if ($env:LOCALAPPDATA) {
+                $innoCandidates += Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 7\ISCC.exe'
+            }
+            $innoCompilerPath = $innoCandidates |
+                Where-Object { Test-Path -LiteralPath $_ } |
+                Select-Object -First 1
+        }
+        if (-not $innoCompilerPath -or -not (Test-Path -LiteralPath $innoCompilerPath)) {
+            throw 'Inno Setup 7 이상을 설치하거나 -InnoCompiler 경로를 지정해 주세요.'
+        }
+
+        $appVersionSource = Get-Content -LiteralPath (Join-Path $projectRoot 'gui_app.py') -Raw
+        if ($appVersionSource -notmatch 'APP_VERSION\s*=\s*"([0-9]+(?:\.[0-9]+){1,3})"') {
+            throw '앱 버전 정보를 읽을 수 없습니다.'
+        }
+        $appVersion = $Matches[1]
+        $stageDirectory = Join-Path $projectRoot 'dist\GUI-Scribdl-py'
+        $releaseDirectory = Join-Path $projectRoot 'dist'
+        $installerSuffix = if ($IncludeOCR) { '-ocr' } else { '' }
+        $innoArguments = @(
+            ('/DAppVersion=' + $appVersion),
+            ('/DStageDir=' + $stageDirectory),
+            ('/DReleaseDir=' + $releaseDirectory),
+            (Join-Path $projectRoot 'installer\gui-scribdl-py.iss')
+        )
+        if ($installerSuffix) {
+            $innoArguments = @(
+                ('/DAppVersion=' + $appVersion),
+                ('/DStageDir=' + $stageDirectory),
+                ('/DReleaseDir=' + $releaseDirectory),
+                ('/DInstallerSuffix=' + $installerSuffix),
+                (Join-Path $projectRoot 'installer\gui-scribdl-py.iss')
+            )
+        }
+        & $innoCompilerPath @innoArguments
+        if ($LASTEXITCODE -ne 0) { throw 'Inno 설치 파일 생성에 실패했습니다.' }
+
+        $installerLabel = if ($IncludeOCR) { 'GUI-Scribdl-py-ocr-' } else { 'GUI-Scribdl-py-' }
+        $installerOutput = Join-Path $releaseDirectory ($installerLabel + $appVersion + '-windows-x64-setup.exe')
+        if (-not (Test-Path -LiteralPath $installerOutput)) {
+            throw ('Inno 설치 파일을 찾을 수 없습니다: ' + $installerOutput)
+        }
+        $installerHash = (Get-FileHash -LiteralPath $installerOutput -Algorithm SHA256).Hash.ToLowerInvariant()
+        ($installerHash + '  ' + (Split-Path -Leaf $installerOutput)) |
+            Set-Content -LiteralPath ($installerOutput + '.sha256') -Encoding ascii
+        Write-Output ('설치 파일 빌드 완료: ' + $installerOutput)
     }
 }
 finally {

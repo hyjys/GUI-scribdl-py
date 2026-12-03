@@ -67,7 +67,16 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR -WithoutChromiu
 
 실행 파일은 `dist\GUI-Scribdl-py\GUI-Scribdl-py.exe`에 생성됩니다. 빌드 폴더 전체를 함께 배포하세요.
 
-GitHub Actions의 `Windows build` 워크플로는 `windows-latest`에서 Python 3.13.17로 기본 빌드와 OCR 포함 빌드를 각각 만들고 두 실행 파일 폴더를 workflow artifact로 업로드합니다.
+Inno Setup 7이 설치되어 있으면 `-BuildInstaller`를 추가해 설치 파일도 만들 수 있습니다. 설치 파일은 비일체형(onedir) 빌드 폴더 전체를 포함하고, `lzma2/ultra64` 최대 압축을 사용합니다.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -BuildInstaller
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR -BuildInstaller
+```
+
+설치 파일은 `dist\GUI-Scribdl-py-0.1.0-windows-x64-setup.exe` 또는 OCR 버전의 `dist\GUI-Scribdl-py-ocr-0.1.0-windows-x64-setup.exe`로 생성됩니다.
+
+GitHub Actions의 `Windows build` 워크플로는 `windows-latest`에서 Python 3.13.17로 기본 빌드와 OCR 포함 빌드를 각각 만들고, 각 onedir 폴더와 최대 압축 Inno Setup 설치 파일 및 SHA-256 파일을 workflow artifact로 업로드합니다.
 
 ## 라이선스 및 출처
 
@@ -149,7 +158,16 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR -WithoutChromiu
 
 The executable is created at `dist\GUI-Scribdl-py\GUI-Scribdl-py.exe`. Distribute the complete build folder.
 
-The `Windows build` GitHub Actions workflow creates two artifacts on `windows-latest`: the standard GUI and the OCR-enabled GUI, both with Python 3.13.17.
+If Inno Setup 7 is installed, add `-BuildInstaller` to create an installer. It packages the complete onedir build and uses maximum `lzma2/ultra64` compression.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -BuildInstaller
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -IncludeOCR -BuildInstaller
+```
+
+The installers are written to `dist\GUI-Scribdl-py-0.1.0-windows-x64-setup.exe` and `dist\GUI-Scribdl-py-ocr-0.1.0-windows-x64-setup.exe`.
+
+The `Windows build` GitHub Actions workflow creates two artifacts on `windows-latest`: the standard GUI and the OCR-enabled GUI, both with Python 3.13.17. Each artifact includes its onedir folder, maximum-compression Inno Setup installer, and SHA-256 file.
 
 ### License and attribution
 

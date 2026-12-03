@@ -81,7 +81,12 @@ try {
     & $venvPython -m PyInstaller @pyinstallerArgs
     if ($LASTEXITCODE -ne 0) { throw 'GUI Scribdl-py 빌드에 실패했습니다.' }
 
-    Write-Output ('빌드 완료: ' + (Join-Path $projectRoot 'dist\GUI-Scribdl-py\GUI-Scribdl-py.exe'))
+    $appDirectory = Join-Path $projectRoot 'dist\GUI-Scribdl-py'
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'LICENSE') -Destination $appDirectory -Force
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'README.md') -Destination $appDirectory -Force
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'THIRD_PARTY_LICENSES') -Destination $appDirectory -Recurse -Force
+
+    Write-Output ('빌드 완료: ' + (Join-Path $appDirectory 'GUI-Scribdl-py.exe'))
     if ($IncludeOCR) {
         Write-Output 'OCR 포함 빌드입니다. PaddleOCR 한국어 모델은 첫 OCR 실행 때 내려받습니다.'
     }
